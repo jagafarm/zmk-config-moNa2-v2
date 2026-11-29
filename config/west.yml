@@ -18,6 +18,8 @@ manifest:
       url-base: https://github.com/kot149
     - name: shakushakupanda  # <-- mouse gesture RPC module
       url-base: https://github.com/shakushakupanda
+    - name: jagafarm   # <-- nemu-link fork (M2/M3/F2)
+      url-base: https://github.com/jagafarm
   projects:
     # ── ZMK 本体 ────────────────────────────────────────────────
     # nemu-link 対応ブランチ: cormoran さんの main+dya (custom Studio RPC =
@@ -34,13 +36,13 @@ manifest:
     # ── nemu-link モジュール ────────────────────────────────────
     # 独自 2.4GHz ESB transport、nemu-link-dongle ボード定義、鍵 provisioning。
     # import で sekigon/sdk-nrf (ESB) と nrfxlib も引き込む。
-    # c9e735b に固定: 2026-11-26〜28 に左右とも入力できていたビルド
-    # (CI run 45790533677) と同じ版。zmk-v0.4 ブランチの 7472dd0 以降と
-    # jagafarm フォーク (M2/M3/F2) では、左右の片方ずつしかドングルに
-    # 繋がらなくなった (2026-11-29)。原因を実機で確かめるまでここに戻す。
+    # 隔離試験版: jagafarm フォークの e0c7b17 (zmk-v0.4 系、M2/M3/F2 入り、
+    # PR #5 の再送緩和なし) に固定し、CONFIG_ZMK_NEMU_LINK_STATE_RETRY=n で
+    # M2 (キー状態の再送) を完全に切ったもの。「片方ずつしか繋がらない」
+    # 症状が M2 由来かどうかを切り分けるためのビルド。マージしない。
     - name: zmk-feature-nemu-link
-      remote: sekigon-gonnoc
-      revision: c9e735b170e77c34744113473d4889ffb96be8af
+      remote: jagafarm
+      revision: e0c7b17dc9d8cead1b1571e96dbd595b2142f859
       import: config/west.yml
 
     # ── DYA Studio 共通基盤 ─────────────────────────────────────
