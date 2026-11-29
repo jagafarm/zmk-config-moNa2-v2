@@ -18,8 +18,6 @@ manifest:
       url-base: https://github.com/kot149
     - name: shakushakupanda  # <-- mouse gesture RPC module
       url-base: https://github.com/shakushakupanda
-    - name: jagafarm   # <-- nemu-link fork (M2/M3 merged)
-      url-base: https://github.com/jagafarm
   projects:
     # ── ZMK 本体 ────────────────────────────────────────────────
     # nemu-link 対応ブランチ: cormoran さんの main+dya (custom Studio RPC =
@@ -36,11 +34,13 @@ manifest:
     # ── nemu-link モジュール ────────────────────────────────────
     # 独自 2.4GHz ESB transport、nemu-link-dongle ボード定義、鍵 provisioning。
     # import で sekigon/sdk-nrf (ESB) と nrfxlib も引き込む。
-    # jagafarm/zmk-feature-nemu-link の zmk-v0.4 は sekigon 版に
-    # M2 (状態再送) と M3 (順番待ち列・心拍短縮・途切れ診断) をマージ済み。
+    # c9e735b に固定: 2026-11-26〜28 に左右とも入力できていたビルド
+    # (CI run 45790533677) と同じ版。zmk-v0.4 ブランチの 7472dd0 以降と
+    # jagafarm フォーク (M2/M3/F2) では、左右の片方ずつしかドングルに
+    # 繋がらなくなった (2026-11-29)。原因を実機で確かめるまでここに戻す。
     - name: zmk-feature-nemu-link
-      remote: jagafarm
-      revision: zmk-v0.4
+      remote: sekigon-gonnoc
+      revision: c9e735b170e77c34744113473d4889ffb96be8af
       import: config/west.yml
 
     # ── DYA Studio 共通基盤 ─────────────────────────────────────
