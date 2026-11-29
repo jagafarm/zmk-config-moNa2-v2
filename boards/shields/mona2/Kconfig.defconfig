@@ -1,7 +1,7 @@
 if SHIELD_MONA2_R
 
 config ZMK_KEYBOARD_NAME
-    default "mona2"
+    default "mona2 R"
 
 config ZMK_BLE
     default y
@@ -25,6 +25,13 @@ config PMW3610
 
 config PAW3222
     default y
+
+endif
+
+if SHIELD_MONA2_L
+
+config ZMK_KEYBOARD_NAME
+    default "mona2 L"
 
 endif
 
