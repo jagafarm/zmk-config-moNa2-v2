@@ -1,75 +1,35 @@
 manifest:
   remotes:
-    - name: zmkfirmware
-      url-base: https://github.com/zmkfirmware
-    - name: cormoran    # <-- DYA Studio (custom ZMK fork + modules)
+    - name: cormoran    # <-- trackball processor / PMW3610 / DT headers only
       url-base: https://github.com/cormoran
-    - name: sayu-hub
-      url-base: https://github.com/sayu-hub
-    - name: badjeff    # <-- PMW3610
-      url-base: https://github.com/badjeff
-    - name: sekigon-gonnoc    # <-- PAW3222
+    - name: sekigon-gonnoc    # <-- nemu-link, dynamic-*, PAW3222
       url-base: https://github.com/sekigon-gonnoc
     - name: caksoylar  # <-- RGB LED
       url-base: https://github.com/caksoylar
-    - name: zettaface  # <-- Input Processor Keybind
-      url-base: https://github.com/zettaface
-    - name: kot149       # <-- Mouse Gesture (upstream)
-      url-base: https://github.com/kot149
-    - name: shakushakupanda  # <-- mouse gesture RPC module
+    - name: shakushakupanda  # <-- mouse gesture input processor
       url-base: https://github.com/shakushakupanda
   projects:
-    # ── ZMK 本体 ────────────────────────────────────────────────
-    # nemu-link 対応ブランチ: cormoran さんの main+dya (custom Studio RPC =
-    # ランタイムマクロ/コンボ等) と sekigon さんの v0.4+nemu-link
-    # (独自 2.4GHz ESB transport) をマージした jagafarm/zmk のブランチ。
-    # zephyr は sekigon/zephyr v4.1.0+nemu-link (zmk-fixes + nemu 用フック)、
-    # zmk-studio-messages は jagafarm/zmk-studio-messages nemu-link+dya
-    # (sekigon settings field 6 + cormoran custom field 100) を使う。
+    # ── 作者 (sekigon) が公開している nemu-link の組み合わせ ────────
+    # [試験ビルド・マージしない] 作者の README (sekigon-gonnoc/nemu-link) の
+    # 「共通: West manifestとGitHub Actions」と同じ zmk / モジュールを使う。
+    # どちらも 2026-11-29 時点のブランチ先頭に固定する。
+    #   zmk:                   sekigon-gonnoc/zmk v0.4+nemu-link
+    #                          9006af6 (RF survey の HID レポート経路 bd839bd を含む)
+    #   zmk-feature-nemu-link: sekigon-gonnoc/zmk-feature-nemu-link zmk-v0.4
+    #                          7472dd0 "Improve channel hopping"
+    # jagafarm フォーク (M2/M3/F2)、cormoran main+dya の ZMK、
+    # fd3ddb6 の ESB 調整 (DELIVERY_RETRIES など) は使わない。
     - name: zmk
-      url: https://github.com/jagafarm/zmk
-      revision: main+dya+nemu-link
+      url: https://github.com/sekigon-gonnoc/zmk
+      revision: 9006af61f93e0f13a786c8980728655a140e9409
       import: app/west.yml
-
-    # ── nemu-link モジュール ────────────────────────────────────
-    # 独自 2.4GHz ESB transport、nemu-link-dongle ボード定義、鍵 provisioning。
-    # import で sekigon/sdk-nrf (ESB) と nrfxlib も引き込む。
-    # c9e735b に固定: 2026-11-26〜28 に左右とも入力できていたビルド
-    # (CI run 45790533677) と同じ版。zmk-v0.4 ブランチの 7472dd0 以降と
-    # jagafarm フォーク (M2/M3/F2) では、左右の片方ずつしかドングルに
-    # 繋がらなくなった (2026-11-29)。原因を実機で確かめるまでここに戻す。
     - name: zmk-feature-nemu-link
       remote: sekigon-gonnoc
-      revision: c9e735b170e77c34744113473d4889ffb96be8af
+      revision: 7472dd0668181c3fcab82f82c7973f737f4637a5
       import: config/west.yml
 
-    # ── DYA Studio 共通基盤 ─────────────────────────────────────
-    # 設定の永続化レイヤ。runtime-input-processor / runtime-combo /
-    # runtime-macro がすべてこの上に乗るため必須。
-    - name: zmk-feature-custom-settings
-      remote: cormoran
-      revision: main
-    - name: zmk-module-ble-management
-      remote: cormoran
-      revision: main
-    - name: zmk-module-settings-rpc
-      remote: cormoran
-      revision: main
-    - name: zmk-module-runtime-input-processor
-      remote: cormoran
-      revision: main
-    # zmk-behavior-runtime-sensor-rotate (cormoran) は廃止。
-    # この ZMK fork では combo.c/keymap.c に sekigon の dynamic-*
-    # フックが組み込まれており、cormoran 系はリスナー順序の問題で
-    # 正しく動かない (hold-tap 等がイベントを先に消費する)。
-    # zmk-module-battery-history は使わないので無効化
-    # - name: zmk-module-battery-history
-    #   remote: cormoran
-    #   revision: main
-
-    # ── マクロ / コンボのランタイム編集 ─────────────────────────
-    # sekigon dynamic-*: stock combo listener / keymap sensor lookup
-    # に組み込み済みフック経由で動くためイベント順序が正しい。
+    # ── 作者の Dynamic Settings モジュール ─────────────────────────
+    # キーマップの combo slot / encoder source がこれらを使う。
     - name: zmk-feature-dynamic-settings
       remote: sekigon-gonnoc
       revision: master
@@ -79,83 +39,42 @@ manifest:
     - name: zmk-feature-dynamic-encoder
       remote: sekigon-gonnoc
       revision: master
+
+    # ── キーマップ / ボードをそのまま使うためだけに残すもの ─────────
+    # 作者の ZMK には cormoran の custom Studio RPC が無いので、
+    # ここのモジュールは Studio RPC をすべて無効にして使う。
+    # runtime-input-processor: トラックボールの listener が参照する processor
+    # (custom-settings はその依存)。
+    - name: zmk-feature-custom-settings
+      remote: cormoran
+      revision: main
+    - name: zmk-module-runtime-input-processor
+      remote: cormoran
+      revision: main
+    # runtime-macro / default-layer: キーマップが include する dtsi と
+    # ヘッダのためだけに置く (CONFIG は有効にしない)。
     - name: zmk-feature-runtime-macro
       remote: cormoran
       revision: main
-
-    # ── DYA Studio の診断タブ用 ─────────────────────────────────
-    # キースイッチ (キー押下統計とチャタリング検出)
-    - name: zmk-feature-kscan-diagnostics
-      remote: cormoran
-      revision: main
-    # キースイッチ診断のライブ表示 (kscan-diagnostics の推奨依存)
-    - name: zmk-feature-input-stream
-      remote: cormoran
-      revision: main
-    # スタック使用量など開発者向けツール
-    - name: zmk-module-devtool
-      remote: cormoran
-      revision: main
-    # デバイス情報 (ビルド / ハードウェア / ランタイムの詳細)
-    - name: zmk-feature-device-info
-      remote: cormoran
-      revision: main
-    # 安定性 (フリーズ・クラッシュ・予期しないリセットの記録)
-    - name: zmk-feature-watchdog
-      remote: cormoran
-      revision: main
-    # Zephyr settings の閲覧
-    - name: zmk-feature-zephyr-setting-expose
-      remote: cormoran
-      revision: main
-    # Studio RPC の性能計測
-    - name: zmk-feature-studio-rpc-perf
-      remote: cormoran
-      revision: main
-
-    # ── OS ごとのデフォルトレイヤー ─────────────────────────────
-    # NOTE: main ブランチには custom Studio RPC が入っておらず
-    #       DYA Studio のパネルから操作できないため、
-    #       cormoran/zmk-keyboard-dya2 v2.0 と同じ codex/custom-rpc-rewrite を使う。
     - name: zmk-feature-default-layer
       remote: cormoran
       revision: codex/custom-rpc-rewrite
-    # デフォルトレイヤーを OS 判定で切り替えるために必要
+    # default-layer の zephyr/module.yml が依存先として名前を要求する。
     - name: zmk-feature-os-detection
       remote: cormoran
       revision: main
-
-    # ── 既存モジュール ──────────────────────────────────────────
-    # トラックボール (PMW3610)
-    # DYA Studio の「トラックボールセンサー」診断タブを使うため、
-    # badjeff/zmk-pmw3610-driver から cormoran さんの custom Studio RPC 対応版へ移行。
-    # compatible が "pixart,pmw3610-alt" -> "cormoran,pmw3610" に変わり、
-    # swap-xy / invert-x / invert-y は devicetree プロパティではなく
-    # CONFIG_PMW3610_SWAP_XY / _INVERT_X / _INVERT_Y (かつ Studio から実行時変更可) になる。
+    # トラックボール (PMW3610) とその代替 (PAW3222)
     - name: zmk-driver-pmw3610-with-custom-studio-rpc
       remote: cormoran
       revision: main
     - name: zmk-driver-paw3222
       remote: sekigon-gonnoc
       revision: main
-    # v0.3 ブランチは Zephyr 3.5 向けなので main (最新 ZMK 向け) へ切替
     - name: zmk-rgbled-widget
       remote: caksoylar
       revision: main
-    - name: zmk-input-processor-keybind
-      remote: zettaface
-      revision: main
-
-    # ── Mouse Gesture (kot149 + custom RPC) ─────────────────────
-    # zmk-module-mouse-gesture-rpc は expose-mg-set-to-studio を main へ
-    # マージ済みのため main を参照する。ZMK v0.4 の endpoints API 改名対応と
-    # 慣性スクロールの既定オフもモジュール側に取り込まれているので、
-    # 以前あった互換シム (compat/) は不要になり削除した。
     - name: zmk-mouse-gesture
       remote: shakushakupanda
       revision: suppress-cursor-while-active
-    - name: zmk-module-mouse-gesture-rpc
-      remote: shakushakupanda
-      revision: main
   self:
     path: config
