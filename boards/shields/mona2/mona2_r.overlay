@@ -117,12 +117,9 @@
             bindings = <&kp ESC>;
         };
     };
-    inertial_scroll: inertial_scroll {
-        compatible = "zmk,input-processor-inertial-scroll";
-        status = "okay";
-        #input-processor-cells = <0>;
-    };
-
+    /* [試験ビルド] inertial_scroll は zmk-module-mouse-gesture-rpc (cormoran の
+       custom Studio RPC が必要) にあり、作者の ZMK ではビルドできないため外す。
+       モジュール既定でも慣性はオフ。 */
 };
 
 &trackball_central_listener {
@@ -131,5 +128,5 @@
     /* Keep scroll independent of pointer scaling. Emit one step per 60
      * counts: gentler than 1/40, while retaining a lower onset threshold
      * than the original 1/100. Fractional counts are accumulated. */
-    input-processors = <&mg &scroll_runtime_input_processor &mouse_runtime_input_processor &zip_scroll_scaler 1 60 &inertial_scroll>;
+    input-processors = <&mg &scroll_runtime_input_processor &mouse_runtime_input_processor &zip_scroll_scaler 1 60>;
 };
