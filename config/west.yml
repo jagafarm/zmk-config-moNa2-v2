@@ -24,8 +24,10 @@ manifest:
       revision: 9006af61f93e0f13a786c8980728655a140e9409
       import: app/west.yml
     - name: zmk-feature-nemu-link
-      remote: sekigon-gonnoc
-      revision: 7472dd0668181c3fcab82f82c7973f737f4637a5
+      # [試験・マージしない] 7472dd0 + 探索中のチャンネル保持/再送抑制/計測
+      # (jagafarm/zmk-feature-nemu-link fm/kb-mona2-reconnect-hold)
+      url: https://github.com/jagafarm/zmk-feature-nemu-link
+      revision: fb58bdecf87fa065e8ceab1fed071a00b3e7a537
       import: config/west.yml
 
     # ── 作者の Dynamic Settings モジュール ─────────────────────────
