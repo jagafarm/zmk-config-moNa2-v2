@@ -12,11 +12,12 @@ manifest:
     # ── 作者 (sekigon) が公開している nemu-link の組み合わせ ────────
     # [試験ビルド・マージしない] 作者の README (sekigon-gonnoc/nemu-link) の
     # 「共通: West manifestとGitHub Actions」と同じ zmk / モジュールを使う。
-    # どちらも 2026-11-29 時点のブランチ先頭に固定する。
+    # zmk は 2026-11-29 時点、zmk-feature-nemu-link は 2026-12-05 時点の
+    # ブランチ先頭に固定する。
     #   zmk:                   sekigon-gonnoc/zmk v0.4+nemu-link
     #                          9006af6 (RF survey の HID レポート経路 bd839bd を含む)
     #   zmk-feature-nemu-link: sekigon-gonnoc/zmk-feature-nemu-link zmk-v0.4
-    #                          7472dd0 "Improve channel hopping"
+    #                          77f6178 "Share physical ESB pipe 0 between Nemu-link peers"
     # jagafarm フォーク (M2/M3/F2)、cormoran main+dya の ZMK、
     # fd3ddb6 の ESB 調整 (DELIVERY_RETRIES など) は使わない。
     - name: zmk
@@ -25,7 +26,7 @@ manifest:
       import: app/west.yml
     - name: zmk-feature-nemu-link
       remote: sekigon-gonnoc
-      revision: 7472dd0668181c3fcab82f82c7973f737f4637a5
+      revision: 77f6178e2a80108a91fe39dbca8bc9f7ff10ec92
       import: config/west.yml
 
     # ── 作者の Dynamic Settings モジュール ─────────────────────────
