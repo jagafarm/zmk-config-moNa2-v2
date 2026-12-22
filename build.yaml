@@ -40,3 +40,27 @@ include:
     shield: settings_reset
   - board: xiao_ble/nrf52840/zmk
     shield: settings_reset
+
+  # ── [診断ビルド・マージしない] USB シリアルログ版 ─────────────────
+  # 上のターゲットと同じ構成に、ZMK_USB_LOGGING と nemu-link モジュールの
+  # RADIO_DIAGNOSTIC (リンク UP/DOWN・チャンネルホップ・再送/ACK/FIFO
+  # カウンタを 3 秒ごとに USB シリアルへ出力) を足したもの。
+  # 挙動は変えない (RF survey で書き込んだチャンネル 8/24 もそのまま)。
+  # xiao_ble 両半分は以前の記録版と同じく cmake-args で有効化し、
+  # ボード標準の CDC ACM ポート (Studio RPC とは別口) がコンソールになる。
+  - board: xiao_ble/nrf52840/zmk
+    shield: mona2_r rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_NEMU_LINK_PERIPHERAL_ID=1 -DCONFIG_ZMK_USB_LOGGING=y -DCONFIG_ZMK_NEMU_LINK_RADIO_DIAGNOSTIC=y
+    artifact-name: mona2_r-pmw3610-usblog
+  - board: xiao_ble/nrf52840/zmk
+    shield: mona2_l rgbled_adapter
+    cmake-args: -DCONFIG_ZMK_NEMU_LINK_PERIPHERAL_ID=0 -DCONFIG_ZMK_USB_LOGGING=y -DCONFIG_ZMK_NEMU_LINK_RADIO_DIAGNOSTIC=y
+    artifact-name: mona2_l-usblog
+  # ドングルのボード DTS にはコンソール用 CDC ACM ノードが無いので、
+  # 作者の zmk-usb-logging スニペットで専用ポートを追加する
+  # (CONFIG_ZMK_USB_LOGGING=y もスニペットが設定する)。
+  - board: nemu-link-dongle
+    snippet: studio-rpc-usb-uart zmk-usb-logging
+    cmake-args: -DCONFIG_ZMK_NEMU_LINK_RADIO_DIAGNOSTIC=y
+    artifact-name: nemu-link-dongle-usblog
